@@ -1,0 +1,7 @@
+services:
+  discord-music-bot:
+    image: ghcr.io/asfasasdfasfg-jpg/discord-music-bot:latest
+    container_name: discord-music-bot
+    restart: unless-stopped
+    environment:
+      DISCORD_TOKEN: ${DISCORD_TOKEN}
