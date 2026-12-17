@@ -21,7 +21,7 @@ const localYtdlp = path.join(__dirname, process.platform === 'win32' ? 'yt-dlp.e
 const YTDLP = fs.existsSync(localYtdlp) ? localYtdlp : 'yt-dlp';
 const FFMPEG = require('ffmpeg-static');
 
-// guildId -> { queue: {title,url}[], player, textChannelId }
+// guildId -> { queue: {title,url}[], player, textChannelId, current }
 const guilds = new Map();
 
 function run(cmd, args) {
@@ -103,6 +103,7 @@ async function playNext(guild) {
   try {
     const stream = await streamTrack(track.url);
     say(`Now playing: **${track.title}**`);
+    state.current = track.title;
     state.player.play(createAudioResource(stream, { inputType: StreamType.OggOpus }));
   } catch (err) {
     say(`Could not play **${track.title}**: ${err.message}`);
@@ -118,6 +119,7 @@ const commands = [
     description: 'Play a song from YouTube (name or URL)',
     options: [{ name: 'query', type: 3, description: 'Song name or YouTube URL', required: true }],
   },
+  { name: 'queue', description: 'Show what is playing and what is up next' },
   { name: 'skip', description: 'Skip the current song' },
   { name: 'stop', description: 'Clear the queue and leave the voice channel' },
 ];
@@ -188,6 +190,14 @@ client.on(Events.InteractionCreate, async (interaction) => {
       }
       interaction.reply('Skipped.');
       state.player.stop(); // fires Idle -> playNext
+    } else if (interaction.commandName === 'queue') {
+      if (!state || (!state.queue.length && state.player.state.status === AudioPlayerStatus.Idle)) {
+        return interaction.reply({ content: 'The queue is empty.', flags: MessageFlags.Ephemeral });
+      }
+      const lines = state.queue.slice(0, 10).map((t, i) => `${i + 1}. ${t.title}`);
+      const more = state.queue.length > 10 ? `\n…and ${state.queue.length - 10} more` : '';
+      const now = state.current && state.player.state.status !== AudioPlayerStatus.Idle ? `Now playing: **${state.current}**\n` : '';
+      interaction.reply(`${now}Up next:\n${lines.join('\n') || '(nothing)'}${more}`);
     } else if (interaction.commandName === 'stop') {
       guilds.delete(guild.id);
       getVoiceConnection(guild.id)?.destroy();

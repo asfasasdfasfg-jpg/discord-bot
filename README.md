@@ -5,10 +5,11 @@ Plays YouTube songs in a voice channel. Search by name or paste a URL.
 ## Commands
 
 - `/play query:<song name or YouTube URL>` — play (or queue) a song
+- `/queue` — show what is playing and what is up next
 - `/skip` — skip the current song
 - `/stop` — clear the queue and leave the voice channel
 
-The bot leaves automatically when the queue runs dry.
+Songs play back-to-back with a 2-second gap. After the queue runs dry the bot waits 60 seconds, then leaves.
 
 ## Setup
 
