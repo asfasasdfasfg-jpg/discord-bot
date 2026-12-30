@@ -102,7 +102,14 @@ async function playNext(guild) {
   const say = (text) => guild.channels.cache.get(state.textChannelId)?.send(text).catch(() => {});
   try {
     const stream = await streamTrack(track.url);
-    say(`Now playing: **${track.title}**`);
+    const nowPlaying = `Now playing: [${track.title}](${track.url})`;
+    if (state.queue.length) {
+      const lines = state.queue.slice(0, 5).map((t, i) => `${i + 1}. ${t.title}`);
+      const more = state.queue.length > 5 ? `\n…and ${state.queue.length - 5} more` : '';
+      say(`${nowPlaying}\n\nUp next:\n${lines.join('\n')}${more}`);
+    } else {
+      say(nowPlaying);
+    }
     state.current = track.title;
     state.player.play(createAudioResource(stream, { inputType: StreamType.OggOpus }));
   } catch (err) {
